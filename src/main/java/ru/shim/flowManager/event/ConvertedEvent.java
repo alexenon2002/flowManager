@@ -10,6 +10,8 @@ public record ConvertedEvent(
         ErrorInfo error,
         String status) {
 
+    public static final String STATUS_SUCCESS = "SUCCESS";
+
     public record Source(String bucket, String key) {}
 
     public record ErrorInfo(String code, String message) {}

@@ -11,7 +11,8 @@ import ru.shim.flowManager.kafka.KafkaTopicsProperties;
 import ru.shim.flowManager.repository.OutboxEventRepository;
 import ru.shim.flowManager.status.OutboxStatus;
 
-import java.time.Instant;
+import java.time.Duration;
+import java.time.OffsetDateTime;
 
 @Slf4j
 @Component
@@ -34,13 +35,17 @@ public class OutboxWorker {
                 kafkaTemplate.send(topicsProperties.toConvert(),
                                 event.getSagaId().toString(), event.getPayload())
                         .whenComplete((result, ex) -> {
-                            if (ex == null) {
-                                outboxRepository.markPublished(
-                                        event.getId(), OutboxStatus.PUBLISHED, Instant.now());
+                            if (ex != null) {
+                                recordFailure(event, ex);
+                                return;
+                            }
+                            try {
+                                outboxRepository.markPublished(event.getId(), OutboxStatus.PUBLISHED, OffsetDateTime.now());
                                 log.info("Событие опубликовано: eventId={}, sagaId={}",
                                         event.getId(), event.getSagaId());
-                            } else {
-                                recordFailure(event, ex);
+                            } catch (Exception callbackError) {
+                                log.error("Не удалось пометить событие PUBLISHED: eventId={}",
+                                        event.getId(), callbackError);
                             }
                         });
             } catch (Exception e) {
@@ -57,7 +62,7 @@ public class OutboxWorker {
 
     private void recordFailure(@NonNull OutboxEventEntity event, Throwable cause) {
         int attempt = event.getAttempts() + 1;
-        Instant nextAttemptAt = Instant.now().plusMillis(backoffMs(attempt));
+        OffsetDateTime nextAttemptAt = OffsetDateTime.now().plus(Duration.ofMillis(backoffMs(attempt)));
         outboxRepository.recordFailure(event.getId(), nextAttemptAt);
         log.error("Событие не опубликовано: eventId={}, попытка {}/{}, следующая через {} мс",
                 event.getId(), attempt, MAX_ATTEMPTS, backoffMs(attempt), cause);

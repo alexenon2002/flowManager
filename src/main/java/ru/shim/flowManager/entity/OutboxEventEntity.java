@@ -4,9 +4,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 import ru.shim.flowManager.status.OutboxStatus;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -36,16 +38,17 @@ public class OutboxEventEntity {
     private int attempts;
 
     @Column(name = "claimed_at")
-    private Instant claimedAt;
+    private OffsetDateTime claimedAt;
 
     @Column(name = "lease_until")
-    private Instant leaseUntil;
+    private OffsetDateTime leaseUntil;
 
     @Column(name = "published_at")
-    private Instant publishedAt;
+    private OffsetDateTime publishedAt;
 
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+    private OffsetDateTime createdAt;
 
     public OutboxEventEntity(UUID eventId, UUID sagaId, String eventType, String payload) {
         this.id = eventId;
@@ -57,7 +60,7 @@ public class OutboxEventEntity {
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
-            createdAt = Instant.now();
+            createdAt = OffsetDateTime.now();
         }
         if (status == null) {
             status = OutboxStatus.PENDING;

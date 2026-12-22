@@ -26,7 +26,7 @@ public class ConversionResultConsumer {
     private final KafkaTopicsProperties topicsProperties;
 
     private FlowStatus mapStatus(String status) {
-        return "SUCCESS".equals(status) ? FlowStatus.COMPLETED : FlowStatus.FAILED;
+        return ConvertedEvent.STATUS_SUCCESS.equals(status) ? FlowStatus.COMPLETED : FlowStatus.FAILED;
     }
 
     private @Nullable String extractResultPath(ConvertedEvent event, FlowStatus status) {

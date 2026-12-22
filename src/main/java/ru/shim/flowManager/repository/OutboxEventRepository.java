@@ -9,6 +9,7 @@ import ru.shim.flowManager.entity.OutboxEventEntity;
 import ru.shim.flowManager.status.OutboxStatus;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,7 +34,7 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEventEntity, 
             WHERE e.id = :id
             """)
     void recordFailure(@Param("id") UUID id,
-                       @Param("nextAttemptAt") Instant nextAttemptAt);
+                       @Param("nextAttemptAt") OffsetDateTime nextAttemptAt);
 
     @Modifying
     @Transactional
@@ -55,6 +56,6 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEventEntity, 
             """)
     void markPublished(@Param("id") UUID id,
                        @Param("status") OutboxStatus status,
-                       @Param("now") Instant now);
+                       @Param("now") OffsetDateTime now);
 }
 
