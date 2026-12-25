@@ -73,7 +73,7 @@ import static org.mockito.ArgumentMatchers.eq;
 @Testcontainers
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class FlowManagerIntegrationTest {
+class FlowManagerIntegrationTests {
 
     @Container
     static final PostgreSQLContainer POSTGRES =
