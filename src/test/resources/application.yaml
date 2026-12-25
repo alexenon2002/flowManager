@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: flow-manager-test
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+  instance:
+    hostname: localhost

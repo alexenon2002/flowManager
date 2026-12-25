@@ -58,3 +58,5 @@ app:
       converted-dlq: converted.DLT
   outbox:
     poll-interval-ms: 500
+
+
